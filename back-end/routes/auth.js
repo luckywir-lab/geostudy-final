@@ -43,7 +43,23 @@ router.post("/refresh", async (req,res,next) => {
     if(!sessions.length) return res.status(401).json({message:"Sesi tidak valid"});
     const token=jwt.sign({id:payload.id,role:payload.role,name:payload.name},process.env.JWT_SECRET || "geostudy-dev-secret",{expiresIn:"15m"});
     res.json({token});
-  } catch { res.status(401).json({message:"Refresh token tidak valid"}); }
+  } catch (err) {
+    if (err instanceof jwt.JsonWebTokenError || err instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({message:"Refresh token tidak valid"});
+    }
+    next(err);
+  }
+});
+
+router.post("/logout", async (req, res, next) => {
+  try {
+    const refresh = req.body.refresh_token;
+    if (refresh) {
+      const hash = crypto.createHash("sha256").update(refresh).digest("hex");
+      await db.execute("UPDATE auth_sessions SET revoked_at=NOW() WHERE refresh_token_hash=? AND revoked_at IS NULL", [hash]);
+    }
+    res.json({ message: "Sesi berhasil diakhiri" });
+  } catch (err) { next(err); }
 });
 
 router.post("/forgot-password", async (req,res,next) => {

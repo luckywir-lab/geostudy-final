@@ -23,7 +23,13 @@ app.use("/api/notifications", require("./routes/notifications"));
 app.use("/api/admin", require("./routes/admin"));
 app.use("/api/users", require("./routes/users"));
 
-app.get("/api/health", (req, res) => res.json({ status: "ok", database: "mysql" }));
+app.get("/api/health", async (req, res, next) => {
+  try {
+    const db = require("./config/db");
+    await db.query("SELECT 1");
+    res.json({ status: "ok", database: "mysql" });
+  } catch (err) { next(err); }
+});
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(err.status || 500).json({ message: err.message || "Terjadi kesalahan server" });

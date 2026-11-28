@@ -9,17 +9,27 @@ Aplikasi pencari tempat belajar geospasial untuk Kecamatan Sungailiat.
 
 ## Jalankan dengan Laragon
 1. Aktifkan MySQL dan impor `database/geostudy_final.sql`.
-2. Salin `.env.example` menjadi `.env` pada back-end dan isi kredensial MySQL.
-3. Terminal: `cd back-end && npm install && npm run dev`
-4. Terminal: `cd front-end && npm install && npm run dev`
-5. Buka `http://localhost:5173`.
+2. Jalankan `database/migrations/002_verified_place_sources.sql` sekali pada database `geostudy` untuk menyimpan sumber dan katalog lokasi Sungailiat. Migrasi aman dijalankan ulang dan mempertahankan data lain.
+3. Salin `back-end/.env.example` menjadi `back-end/.env` dan isi kredensial MySQL.
+4. Terminal: `cd back-end && npm install && npm run dev`
+5. Terminal: `cd front-end && npm install && npm run dev`
+6. Buka `http://localhost:5173`.
 
 ## Akun administrator
 Set environment `ADMIN_EMAIL`, `ADMIN_PASSWORD`, dan `ADMIN_NAME`, lalu jalankan:
 `node scripts/create-admin.js`
 
 ## Catatan data
-Koordinat tiga lokasi awal dipertahankan dari SQL asli. Fasilitas, foto, dan ulasan berstatus unknown/demo harus diverifikasi melalui observasi lapangan.
+Migrasi menambahkan 24 lokasi dan memperbarui tiga catatan awal yang cocok, sehingga katalog berisi 27 tempat tanpa duplikasi. Semua lokasi ditandai `PENDING` sampai GeoStudy memverifikasi langsung. Harga, jam operasional, foto, rating, ulasan, dan fasilitas yang tidak dapat dipastikan tidak diisi sebagai fakta. Fasilitas yang belum diperiksa ditandai `UNKNOWN`.
+
+## Akun admin lokal
+Daftarkan akun melalui halaman GeoStudy, lalu promosikan akun tersebut secara manual di database lokal:
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE email = 'email-yang-terdaftar';
+```
+
+Tidak ada akun admin atau kata sandi bawaan yang ditambahkan.
 
 ## Publish ke GitHub melalui VS Code (Windows)
 1. Ekstrak ZIP ke folder baru. Buka folder `geostudy` (yang berisi front-end, back-end dan database) melalui File > Open Folder.
