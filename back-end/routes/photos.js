@@ -1,0 +1,10 @@
+const router=require("express").Router();
+const multer=require("multer");
+const path=require("path");
+const fs=require("fs");
+const db=require("../config/db");
+const {auth}=require("../middleware/auth");
+const dir=path.join(__dirname,"..","uploads");if(!fs.existsSync(dir))fs.mkdirSync(dir,{recursive:true});
+const upload=multer({dest:dir,limits:{fileSize:5*1024*1024},fileFilter:(req,file,cb)=>cb(null,/^image\/(jpeg|png|webp)$/.test(file.mimetype))});
+router.post("/",auth(),upload.single("photo"),async(req,res,next)=>{try{if(!req.file)return res.status(400).json({message:"File foto tidak valid"});const url="/uploads/"+req.file.filename;await db.execute("INSERT INTO place_photos(place_id,user_id,photo_url,caption) VALUES (?,?,?,?)",[req.body.place_id,req.user.id,url,req.body.caption||null]);res.status(201).json({photo_url:url,message:"Foto dikirim untuk moderasi"})}catch(e){next(e)}});
+module.exports=router;

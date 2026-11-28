@@ -1,0 +1,16 @@
+# Dependencies (install again with npm ci)
+node_modules/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Generated files and local data
+dist/
+build/
+coverage/
+**/uploads/*
+!**/uploads/.gitkeep
+*.log
+*.zip
