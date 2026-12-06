@@ -1,7 +1,10 @@
 import axios from "axios";
 const baseURL=import.meta.env.VITE_API_URL||"http://localhost:5000/api";
 const api=axios.create({baseURL});
+const apiOrigin=new URL(baseURL,window.location.origin).origin;
 let refreshRequest;
+
+export const assetUrl=path=>new URL(path,apiOrigin).toString();
 
 api.interceptors.request.use(config=>{
   const token=localStorage.getItem("geostudy_token");

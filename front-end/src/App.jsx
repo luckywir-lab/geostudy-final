@@ -3,9 +3,9 @@ import { Link, Navigate, Route, Routes, useNavigate, useParams } from "react-rou
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import {
-  Heart, MapPin, Moon, Navigation, Search, Star, Sun, Wifi
+  Heart, MapPin, Menu, Moon, Navigation, Search, Star, Sun, Wifi, X
 } from "lucide-react";
-import api from "./services/api";
+import api, { assetUrl } from "./services/api";
 
 const center = [-1.86, 106.12];
 const icon = L.icon({
@@ -81,8 +81,8 @@ function PlaceCard({ place, onOpen }) {
         <span className={`category-badge ${String(place.category).toLowerCase()}`}>
           {placeCategory(place.category)}
         </span>
-        {place.photos?.[0]?.photo_url
-          ? <img src={place.photos[0].photo_url} alt={`Foto ${place.place_name}`} />
+        {(place.photos?.[0]?.photo_url || place.photo_url)
+          ? <img src={assetUrl(place.photos?.[0]?.photo_url || place.photo_url)} alt={`Foto ${place.place_name}`} />
           : <MapPin size={32} />}
       </div>
       <div className="card-body">
@@ -113,7 +113,9 @@ function PlaceCard({ place, onOpen }) {
 function Navbar({ dark, setDark }) {
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const role = localStorage.getItem("geostudy_role");
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   async function logout() {
     setLogoutError("");
@@ -136,12 +138,20 @@ function Navbar({ dark, setDark }) {
           <div className="brand-mark"><MapPin size={20} /></div>
           <span>GeoStudy</span>
         </Link>
-        <div className="nav-links">
-          <Link to="/">Beranda</Link>
-          <Link to="/places">Temukan</Link>
-          <Link to="/about">Tentang</Link>
+        <div className={`nav-links${mobileMenuOpen ? " mobile-open" : ""}`}>
+          <Link to="/" onClick={closeMobileMenu}>Beranda</Link>
+          <Link to="/places" onClick={closeMobileMenu}>Temukan</Link>
+          <Link to="/about" onClick={closeMobileMenu}>Tentang</Link>
         </div>
         <div className="nav-actions">
+          <button
+            className="icon-button mobile-menu-toggle"
+            aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
           <button className="icon-button" aria-label="Ubah tema" onClick={() => setDark(!dark)}>
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -478,7 +488,7 @@ function Detail() {
         <h2>Foto lokasi</h2>
         {place.photos?.length
           ? <div className="place-grid">{place.photos.map(photo => <figure className="photo-item" key={photo.photo_id}>
-            <img src={photo.photo_url} alt={photo.caption || `Foto ${place.place_name}`} />
+            <img src={assetUrl(photo.photo_url)} alt={photo.caption || `Foto ${place.place_name}`} />
             {photo.caption && <figcaption>{photo.caption}</figcaption>}
           </figure>)}</div>
           : <p className="muted">Belum ada foto yang disetujui.</p>}
@@ -973,7 +983,7 @@ function Admin() {
         </article>)}</div>}
         {tab === "photos" && <div className="data-list">{photos.map(photo => <article className="review" key={photo.photo_id}>
           <b>{photo.place_name}</b><span>{photo.moderation_status} · {photo.full_name}</span>
-          <img className="admin-photo" src={photo.photo_url} alt={photo.caption || photo.place_name} />
+          <img className="admin-photo" src={assetUrl(photo.photo_url)} alt={photo.caption || photo.place_name} />
           {photo.moderation_status === "PENDING" && <div className="form-actions">
             <button className="primary" onClick={() => moderate("photos", photo.photo_id, "APPROVED")}>Setujui</button>
             <button className="outline" onClick={() => moderate("photos", photo.photo_id, "REJECTED")}>Tolak</button>

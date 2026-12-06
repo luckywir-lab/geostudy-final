@@ -39,6 +39,9 @@ router.get("/", async (req, res, next) => {
       sp.description, sp.opening_hours, sp.price_range, sp.verification_status,
       sp.source_name, sp.source_url,
       ST_Y(sp.location) longitude, ST_X(sp.location) latitude,
+      (SELECT pp.photo_url FROM place_photos pp
+       WHERE pp.place_id=sp.place_id AND pp.moderation_status='APPROVED'
+       ORDER BY pp.uploaded_at DESC LIMIT 1) photo_url,
       ${distance} distance_meters,
       COUNT(DISTINCT CASE WHEN pr.moderation_status='APPROVED' THEN pr.review_id END) review_count,
       AVG(CASE WHEN pr.moderation_status='APPROVED' THEN pr.comfort_score END) comfort_score

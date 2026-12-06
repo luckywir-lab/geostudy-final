@@ -7,6 +7,8 @@ Aplikasi pencari tempat belajar geospasial untuk Kecamatan Sungailiat.
 - `back-end`: Express, MySQL2, JWT, Bcrypt
 - `database`: SQL final, migrasi, seed demo
 
+Antarmuka web responsif untuk ponsel Android/iOS, tablet, dan desktop. Buka melalui browser perangkat; proyek ini bukan aplikasi APK/native.
+
 ## Jalankan dengan Laragon
 1. Aktifkan MySQL dan impor `database/geostudy_final.sql`.
 2. Jalankan `database/migrations/002_verified_place_sources.sql` sekali pada database `geostudy` untuk menyimpan sumber dan katalog lokasi Sungailiat. Migrasi aman dijalankan ulang dan mempertahankan data lain.
@@ -16,20 +18,20 @@ Aplikasi pencari tempat belajar geospasial untuk Kecamatan Sungailiat.
 6. Buka `http://localhost:5173`.
 
 ## Akun administrator
-Set environment `ADMIN_EMAIL`, `ADMIN_PASSWORD`, dan `ADMIN_NAME`, lalu jalankan:
-`node scripts/create-admin.js`
+Di PowerShell pada folder `back-end`, jalankan perintah berikut dengan email dan sandi pilihan Anda (sandi harus minimal 12 karakter dan berisi huruf serta angka):
+
+```powershell
+$env:ADMIN_NAME = "Administrator GeoStudy"
+$env:ADMIN_EMAIL = "admin@geostudy.local"
+$env:ADMIN_PASSWORD = "GantiDenganSandiKuat2026"
+npm run create-admin
+Remove-Item Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD
+```
+
+Jangan gunakan contoh sandi di atas; ganti dengan sandi unik milik Anda. Perintah membuat akun admin baru. Jika email sudah terdaftar, akun tersebut dipromosikan tanpa mengubah sandi atau nama pemilik. Tidak ada akun/sandi bawaan di source code.
 
 ## Catatan data
 Migrasi menambahkan 24 lokasi dan memperbarui tiga catatan awal yang cocok, sehingga katalog berisi 27 tempat tanpa duplikasi. Semua lokasi ditandai `PENDING` sampai GeoStudy memverifikasi langsung. Harga, jam operasional, foto, rating, ulasan, dan fasilitas yang tidak dapat dipastikan tidak diisi sebagai fakta. Fasilitas yang belum diperiksa ditandai `UNKNOWN`.
-
-## Akun admin lokal
-Daftarkan akun melalui halaman GeoStudy, lalu promosikan akun tersebut secara manual di database lokal:
-
-```sql
-UPDATE users SET role = 'ADMIN' WHERE email = 'email-yang-terdaftar';
-```
-
-Tidak ada akun admin atau kata sandi bawaan yang ditambahkan.
 
 ## Publish ke GitHub melalui VS Code (Windows)
 1. Ekstrak ZIP ke folder baru. Buka folder `geostudy` (yang berisi front-end, back-end dan database) melalui File > Open Folder.

@@ -26,19 +26,75 @@
 .photo-item{margin:0;padding:12px;background:#fff;border:1px solid #e5eaf0;border-radius:12px}
 .photo-item figcaption{padding-top:8px}
 .place-card:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #22c55e;outline-offset:2px}
+.mobile-menu-toggle{display:none}
+.section,.detail,.dashboard-content{min-width:0}
+.place-card,.admin-row,.review,.info-card{overflow-wrap:anywhere}
+.form-grid>*{min-width:0}
 .dark .data-form,.dark .admin-row,.dark .photo-item{background:#1e293b;border-color:#334155}
 .dark .data-form input,.dark .data-form select,.dark .data-form textarea,.dark .inline-form input,.dark .inline-form select,.dark .inline-form textarea{background:#0f172a;border-color:#475569;color:#e2e8f0}
 .dark .verification-tag{background:#422006;color:#fed7aa}
 .dark .verification-tag.verified{background:#14532d;color:#bbf7d0}
 .dark .notice{background:#14532d;color:#bbf7d0}
 @media(max-width:900px){
+  .section-heading{align-items:flex-start;flex-direction:column;gap:15px}
+  .filter-row{width:100%;flex-wrap:wrap}
+  .inline-search{flex:1 1 260px;min-width:0}
+  .filter-row select,.filter-row button{flex:1 1 130px;min-width:0}
+  .nav{position:sticky}
+  .mobile-menu-toggle{display:inline-flex}
+  .nav-links.mobile-open{position:absolute;top:100%;left:0;right:0;display:flex;flex-direction:column;gap:0;padding:8px 16px 14px;background:white;border-bottom:1px solid #e5eaf0;box-shadow:0 12px 24px rgba(15,23,42,.12)}
+  .nav-links.mobile-open a{min-height:44px;display:flex;align-items:center;padding:0 8px}
+  .dark .nav-links.mobile-open{background:#0f172a;border-color:#334155}
   .sidebar{display:flex;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #e5eaf0}
-  .sidebar button{white-space:nowrap}
+  .sidebar b,.sidebar button{white-space:nowrap;flex:0 0 auto}
+  .dashboard-content{padding:24px}
   .form-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){
-  .filter-row{display:flex;flex-wrap:wrap}
-  .filter-row>*{max-width:100%}
-  .form-actions>*{flex:1}
-  .detail-actions{align-items:stretch}
+  .nav{height:64px;padding:0 10px}
+  .brand{gap:7px;font-size:17px}
+  .brand-mark{width:32px;height:32px;border-radius:10px}
+  .nav-actions{gap:4px}
+  .nav-actions .login{display:inline-flex;min-height:34px;padding:0 7px;font-size:12px}
+  .nav-actions .primary,.nav-actions .icon-button{min-height:34px}
+  .nav-actions .primary{padding:0 8px;font-size:12px}
+  .nav-actions .icon-button{width:34px}
+  .section{padding:36px 14px}
+  .section-heading{width:100%}
+  .section-heading h2{font-size:26px}
+  .auth-card input,.data-form input,.data-form select,.data-form textarea,
+  .inline-form input,.inline-form select,.inline-form textarea,
+  .search-box input,.inline-search input{font-size:16px}
+  .filter-row{display:flex;gap:8px}
+  .inline-search{flex:1 1 100%;width:100%}
+  .filter-row select,.filter-row button{flex:1 1 calc(50% - 8px);max-width:100%;min-height:44px}
+  .detail{padding:28px 14px}
+  .detail-head{flex-direction:column;align-items:stretch;gap:12px}
+  .detail-head h1{font-size:28px;overflow-wrap:anywhere}
+  .detail-actions{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+  .detail-actions>*{flex:1 1 145px}
+  .detail-map{height:280px}
+  .info-card{padding:16px}
+  .dashboard-content{padding:18px 14px}
+  .sidebar{padding:12px 10px}
+  .sidebar button{min-height:44px}
+  .stats,.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stats div,.stat-card{padding:14px}
+  .stats b,.stat-card b{font-size:24px}
+  .form-actions>*{flex:1 1 130px;min-height:44px}
+  .data-form{padding:16px}
+  .inline-form{align-items:stretch}
+  .inline-form label{min-width:100%;margin:4px 0}
+  .auth-page{min-height:calc(100vh - 64px);padding:24px 14px max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .nav-actions .icon-button[aria-label="Ubah tema"]{display:none}
+  .nav-actions .login{padding:0 5px}
+  .filter-row select,.filter-row button{flex-basis:100%}
+}
+@media(hover:none){
+  .place-card:hover{transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
