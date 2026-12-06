@@ -91,6 +91,9 @@ router.post("/", auth("ADMIN"), async (req, res, next) => {
   try {
     const { value: p, error } = normalizePlace(req.body);
     if (error) return res.status(400).json({ message: error });
+    if (p.verification_status === "VERIFIED" && !p.source_url) {
+      return res.status(400).json({ message: "Tambahkan sumber informasi sebelum menandai tempat terverifikasi" });
+    }
     const [duplicates] = await db.execute(`SELECT place_id FROM study_places
       WHERE LOWER(place_name)=LOWER(?) AND ST_Distance_Sphere(location,ST_SRID(Point(?,?),4326)) < 50 LIMIT 1`,
     [p.place_name, p.longitude, p.latitude]);
@@ -112,6 +115,9 @@ router.put("/:id", auth("ADMIN"), async (req, res, next) => {
   try {
     const { value: p, error } = normalizePlace(req.body);
     if (error) return res.status(400).json({ message: error });
+    if (p.verification_status === "VERIFIED" && !p.source_url) {
+      return res.status(400).json({ message: "Tambahkan sumber informasi sebelum menandai tempat terverifikasi" });
+    }
     const [duplicates] = await db.execute(`SELECT place_id FROM study_places
       WHERE place_id<>? AND LOWER(place_name)=LOWER(?)
         AND ST_Distance_Sphere(location,ST_SRID(Point(?,?),4326)) < 50 LIMIT 1`,
@@ -127,6 +133,41 @@ router.put("/:id", auth("ADMIN"), async (req, res, next) => {
       isVerified ? new Date() : null, p.source_name, p.source_url, req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ message: "Tempat belajar tidak ditemukan" });
     res.json({ message: "Tempat belajar diperbarui" });
+  } catch (err) { next(err); }
+});
+
+router.put("/:id/verify", auth("ADMIN"), async (req, res, next) => {
+  try {
+    const placeId = Number(req.params.id);
+    if (!Number.isInteger(placeId) || placeId < 1) {
+      return res.status(400).json({ message: "ID tempat tidak valid" });
+    }
+
+    const [places] = await db.execute(
+      "SELECT verification_status,source_url FROM study_places WHERE place_id=?",
+      [placeId]
+    );
+    if (!places.length) return res.status(404).json({ message: "Tempat belajar tidak ditemukan" });
+    if (places[0].verification_status === "INACTIVE") {
+      return res.status(409).json({ message: "Tempat yang tidak aktif tidak dapat diverifikasi" });
+    }
+    if (places[0].verification_status === "VERIFIED") {
+      return res.json({ message: "Tempat sudah terverifikasi" });
+    }
+
+    let sourceUrl;
+    try { sourceUrl = new URL(places[0].source_url); } catch {}
+    if (!sourceUrl || !["http:", "https:"].includes(sourceUrl.protocol)) {
+      return res.status(400).json({ message: "Tambahkan sumber informasi yang valid sebelum verifikasi" });
+    }
+
+    const [result] = await db.execute(
+      `UPDATE study_places SET verification_status='VERIFIED',verified_by=?,verified_at=NOW()
+       WHERE place_id=? AND verification_status='PENDING'`,
+      [req.user.id, placeId]
+    );
+    if (!result.affectedRows) return res.status(409).json({ message: "Status tempat berubah; muat ulang daftar" });
+    res.json({ message: "Tempat berhasil diverifikasi" });
   } catch (err) { next(err); }
 });
 

@@ -13,6 +13,7 @@
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
 .wide-field{grid-column:1/-1}
 .form-actions,.inline-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.form-actions button:disabled{opacity:.55;cursor:not-allowed}
 .inline-form{margin-top:16px}
 .inline-form input{flex:1}
 .inline-form label{min-width:220px}

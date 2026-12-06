@@ -826,7 +826,7 @@ function Dashboard() {
 }
 
 const adminTabs = [
-  ["overview", "Ringkasan"], ["places", "Tempat belajar"], ["submissions", "Pengajuan"],
+  ["overview", "Ringkasan"], ["verification", "Verifikasi tempat"], ["places", "Tempat belajar"], ["submissions", "Pengajuan"],
   ["reviews", "Ulasan"], ["photos", "Foto"], ["reports", "Laporan"], ["users", "Pengguna"]
 ];
 
@@ -888,6 +888,26 @@ function Admin() {
     } catch (requestError) { setError(requestError.response?.data?.message || "Tempat gagal disimpan."); }
   }
 
+  function editPlace(place) {
+    setPlaceForm({ ...place, latitude: Number(place.latitude), longitude: Number(place.longitude) });
+    setTab("places");
+  }
+
+  async function verifyPlace(place) {
+    if (!place.source_url) {
+      setError("Tambahkan sumber informasi melalui Edit sebelum memverifikasi tempat.");
+      return;
+    }
+    if (!window.confirm(`Pastikan lokasi dan sumber "${place.place_name}" sudah diperiksa. Lanjutkan verifikasi?`)) return;
+    try {
+      await api.put(`/places/${place.place_id}/verify`);
+      setMessage(`${place.place_name} berhasil diverifikasi.`);
+      await loadAdmin();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Tempat gagal diverifikasi.");
+    }
+  }
+
   async function moderate(path, id, status) {
     try {
       await api.put(`/admin/${path}/${id}/moderate`, { status });
@@ -908,7 +928,9 @@ function Admin() {
     <main className="dashboard">
       <aside className="sidebar">
         <b>Admin GeoStudy</b>
-        {adminTabs.map(([key, label]) => <button className={tab === key ? "active" : ""} key={key} onClick={() => setTab(key)}>{label}</button>)}
+        {adminTabs.map(([key, label]) => <button className={tab === key ? "active" : ""} key={key} onClick={() => setTab(key)}>
+          {key === "verification" ? `${label} (${stats.places_pending ?? 0})` : label}
+        </button>)}
       </aside>
       <section className="dashboard-content">
         <h1>Dashboard administrator</h1>
@@ -919,6 +941,25 @@ function Admin() {
             ["Belum diperiksa", stats.places_pending], ["Ulasan", stats.reviews_total], ["Pengajuan", stats.submissions_total],
             ["Laporan", stats.reports_total], ["Foto", stats.photos_total]]
             .map(([label, value]) => <div className="stat-card" key={label}><span>{label}</span><b>{value ?? 0}</b></div>)}
+        </div>}
+        {tab === "verification" && <div className="data-list">
+          <p className="muted">Periksa lokasi dan sumber informasi sebelum menampilkan status terverifikasi.</p>
+          {places.filter(place => place.verification_status === "PENDING").map(place => (
+            <article className="review admin-row" key={place.place_id}>
+              <b>{place.place_name}</b>
+              <span>{placeCategory(place.category)} · Menunggu verifikasi</span>
+              <p>{place.address}</p>
+              <p><b>Koordinat:</b> {Number(place.latitude).toFixed(6)}, {Number(place.longitude).toFixed(6)}</p>
+              {place.source_url
+                ? <p><a href={place.source_url} target="_blank" rel="noreferrer">Buka sumber: {place.source_name || place.source_url}</a></p>
+                : <p className="error inline-error">Sumber belum tersedia. Tambahkan sumber sebelum verifikasi.</p>}
+              <div className="form-actions">
+                <button className="outline" onClick={() => editPlace(place)}>Edit data/sumber</button>
+                <button className="primary" disabled={!place.source_url} onClick={() => verifyPlace(place)}>Verifikasi</button>
+              </div>
+            </article>
+          ))}
+          {!places.some(place => place.verification_status === "PENDING") && <p className="muted">Tidak ada tempat yang menunggu verifikasi.</p>}
         </div>}
         {tab === "places" && <>
           <button className="primary" onClick={createPlace}>Tambah tempat</button>
@@ -952,7 +993,8 @@ function Admin() {
             <p>{place.address}</p>
             {place.source_url && <p><a href={place.source_url} target="_blank" rel="noreferrer">Sumber: {place.source_name || "Buka referensi"}</a></p>}
             <div className="form-actions">
-              <button className="outline" onClick={() => setPlaceForm({ ...place, latitude: Number(place.latitude), longitude: Number(place.longitude) })}>Edit</button>
+              <button className="outline" onClick={() => editPlace(place)}>Edit</button>
+              {place.verification_status === "PENDING" && <button className="primary" disabled={!place.source_url} onClick={() => verifyPlace(place)}>Verifikasi</button>}
               {place.verification_status !== "INACTIVE" && <button className="outline" onClick={async () => {
                 if (!window.confirm(`Nonaktifkan ${place.place_name}?`)) return;
                 try { await api.delete(`/places/${place.place_id}`); await loadAdmin(); }
