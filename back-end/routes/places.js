@@ -171,6 +171,35 @@ router.put("/:id/verify", auth("ADMIN"), async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+router.put("/:id/unverify", auth("ADMIN"), async (req, res, next) => {
+  try {
+    const placeId = Number(req.params.id);
+    if (!Number.isInteger(placeId) || placeId < 1) {
+      return res.status(400).json({ message: "ID tempat tidak valid" });
+    }
+
+    const [places] = await db.execute(
+      "SELECT verification_status FROM study_places WHERE place_id=?",
+      [placeId]
+    );
+    if (!places.length) return res.status(404).json({ message: "Tempat belajar tidak ditemukan" });
+    if (places[0].verification_status === "INACTIVE") {
+      return res.status(409).json({ message: "Tempat yang tidak aktif tidak dapat diubah status verifikasinya" });
+    }
+    if (places[0].verification_status === "PENDING") {
+      return res.json({ message: "Tempat sudah berstatus menunggu verifikasi" });
+    }
+
+    const [result] = await db.execute(
+      `UPDATE study_places SET verification_status='PENDING',verified_by=NULL,verified_at=NULL
+       WHERE place_id=? AND verification_status='VERIFIED'`,
+      [placeId]
+    );
+    if (!result.affectedRows) return res.status(409).json({ message: "Status tempat berubah; muat ulang daftar" });
+    res.json({ message: "Verifikasi tempat berhasil dibatalkan" });
+  } catch (err) { next(err); }
+});
+
 router.delete("/:id", auth("ADMIN"), async (req, res, next) => {
   try {
     const [result] = await db.execute("UPDATE study_places SET verification_status='INACTIVE' WHERE place_id=?", [req.params.id]);

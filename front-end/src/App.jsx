@@ -908,6 +908,17 @@ function Admin() {
     }
   }
 
+  async function unverifyPlace(place) {
+    if (!window.confirm(`Batalkan verifikasi "${place.place_name}"? Tempat akan kembali menunggu verifikasi.`)) return;
+    try {
+      await api.put(`/places/${place.place_id}/unverify`);
+      setMessage(`Verifikasi ${place.place_name} berhasil dibatalkan.`);
+      await loadAdmin();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Verifikasi tempat gagal dibatalkan.");
+    }
+  }
+
   async function moderate(path, id, status) {
     try {
       await api.put(`/admin/${path}/${id}/moderate`, { status });
@@ -960,6 +971,21 @@ function Admin() {
             </article>
           ))}
           {!places.some(place => place.verification_status === "PENDING") && <p className="muted">Tidak ada tempat yang menunggu verifikasi.</p>}
+          {places.filter(place => place.verification_status === "VERIFIED").length > 0 && <>
+            <h2>Lokasi terverifikasi</h2>
+            {places.filter(place => place.verification_status === "VERIFIED").map(place => (
+              <article className="review admin-row" key={place.place_id}>
+                <b>{place.place_name}</b>
+                <span>{placeCategory(place.category)} · Terverifikasi</span>
+                <p>{place.address}</p>
+                {place.source_url && <p><a href={place.source_url} target="_blank" rel="noreferrer">Sumber: {place.source_name || "Buka referensi"}</a></p>}
+                <div className="form-actions">
+                  <button className="outline" onClick={() => editPlace(place)}>Edit data/sumber</button>
+                  <button className="outline" onClick={() => unverifyPlace(place)}>Batalkan verifikasi</button>
+                </div>
+              </article>
+            ))}
+          </>}
         </div>}
         {tab === "places" && <>
           <button className="primary" onClick={createPlace}>Tambah tempat</button>
@@ -995,6 +1021,7 @@ function Admin() {
             <div className="form-actions">
               <button className="outline" onClick={() => editPlace(place)}>Edit</button>
               {place.verification_status === "PENDING" && <button className="primary" disabled={!place.source_url} onClick={() => verifyPlace(place)}>Verifikasi</button>}
+              {place.verification_status === "VERIFIED" && <button className="outline" onClick={() => unverifyPlace(place)}>Batalkan verifikasi</button>}
               {place.verification_status !== "INACTIVE" && <button className="outline" onClick={async () => {
                 if (!window.confirm(`Nonaktifkan ${place.place_name}?`)) return;
                 try { await api.delete(`/places/${place.place_id}`); await loadAdmin(); }
